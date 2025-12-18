@@ -1,0 +1,40 @@
+<script>
+(function() {
+  var FORM_ID = 'YOUR_FORM_ID_HERE'; // 👈 change this
+  var FORM_DATA = 'gtm_form_data';
+
+  // Capture form data before submit
+  var form = document.getElementById(FORM_ID);
+  if (form) {
+    form.addEventListener('submit', function () {
+      var data = {};
+      var fields = form.querySelectorAll('input, textarea, select');
+
+      for (var i = 0; i < fields.length; i++) {
+        var el = fields[i];
+        var name = el.name || el.id;
+        if (name && el.value) {
+          data[name] = el.value.trim();
+        }
+      }
+
+      try {
+        localStorage.setItem(FORM_DATA, JSON.stringify(data));
+      } catch (e) {}
+    });
+  }
+
+  // On thank-you page → push dataLayer event
+  var storedData = localStorage.getItem(FORM_DATA);
+  if (storedData) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: 'form_submit_success',
+      form_data: JSON.parse(storedData)
+    });
+
+    // Clear localStorage after successful datalayer push
+    localStorage.removeItem(FORM_DATA);
+  }
+})();
+</script>
